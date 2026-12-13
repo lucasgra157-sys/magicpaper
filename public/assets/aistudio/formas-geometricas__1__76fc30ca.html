@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Desenhos com Formas Geométricas</title>
+<style>
+:root{--bg:#fbf6ee;--fg:#3b2f25;--chip:#fff;--line:#e2d3bd;--on:#e8705a;--onfg:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1f1a16;--fg:#f1e7d8;--chip:#2c251f;--line:#4a3f34}}
+:root[data-theme="dark"]{--bg:#1f1a16;--fg:#f1e7d8;--chip:#2c251f;--line:#4a3f34}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:"Nunito",system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:14px;display:flex;flex-direction:column;gap:12px}
+h1{font-size:1.2rem;margin:4px 0 0;text-align:center}
+.bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+button{font:inherit;font-weight:700;padding:8px 14px;border-radius:999px;border:2px solid var(--line);background:var(--chip);color:var(--fg);cursor:pointer}
+button.on{background:var(--on);color:var(--onfg);border-color:var(--on)}
+.stage{width:100%;aspect-ratio:16/10;border-radius:16px;overflow:hidden;border:2px solid var(--line);
+background:repeating-linear-gradient(90deg,rgba(120,80,30,.05) 0 3px,transparent 3px 11px),
+linear-gradient(170deg,#f1d9ae,#e8c991 55%,#efd3a1)}
+svg{width:100%;height:100%;display:block}
+.p{transition:transform .9s cubic-bezier(.3,1.25,.5,1);filter:drop-shadow(1px 3px 2px rgba(60,35,10,.35))}
+.card{filter:drop-shadow(2px 4px 4px rgba(60,35,10,.35))}
+</style>
+</head>
+<body>
+<main>
+<h1>Desenhos com formas geométricas</h1>
+<div class="bar" id="bar"></div>
+<div class="stage"><svg id="s" viewBox="0 0 800 500" role="img" aria-label="Montagem de desenho com formas de papel"></svg></div>
+<div class="bar"><button id="re">↻ Montar de novo</button><button id="auto" class="on">Auto: ligado</button></div>
+</main>
+<script>
+const C='#e8705a',P='#8a1fa8',T='#1fa593',Y='#f2b33d',W='#fff';
+const ci=(r,f)=>`<circle r="${r}" fill="${f}"/>`;
+const el=(a,b,f)=>`<ellipse rx="${a}" ry="${b}" fill="${f}"/>`;
+const hd=(r,f)=>`<path d="M${-r} 0A${r} ${r} 0 0 1 ${r} 0Z" fill="${f}"/>`;
+const bot=(r,f)=>`<path d="M${-r} 0A${r} ${r} 0 0 0 ${r} 0Z" fill="${f}"/>`;
+const tri=(pts,f)=>`<polygon points="${pts}" fill="${f}"/>`;
+const rr=(w,h,f)=>`<rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="${h/2}" fill="${f}"/>`;
+const D={
+ owl:{n:'Owl',l:'Coruja',parts:[
+  [hd(100,C),400,240,0],[bot(100,P),400,240,0],
+  [rr(70,20,T),350,155,-35],[rr(70,20,T),452,155,35],
+  [ci(32,W),370,215,0],[ci(32,W),430,215,0],[ci(20,T),365,220,0],[ci(20,T),435,220,0],
+  [tri('-18,-12 18,-12 0,18',Y),400,262,0],
+  [el(24,58,Y),298,290,0],[el(24,58,Y),502,290,0],
+  [bot(36,T),362,345,0],[bot(36,T),438,345,0]]},
+ fish:{n:'Fish',l:'Peixe',parts:[
+  [tri('0,0 80,-60 80,60',T),505,250,0],[hd(48,T),410,185,0],[bot(36,Y),440,320,0],
+  [el(115,72,C),400,250,0],[rr(26,110,P),400,250,0],[rr(20,96,P),450,252,0],
+  [ci(22,W),325,232,0],[ci(11,'#222'),321,234,0],[bot(20,P),330,272,0]]},
+ cat:{n:'Cat',l:'Gato',parts:[
+  [tri('-38,0 38,0 -38,-70',Y),340,170,0],[tri('-38,0 38,0 38,-70',Y),460,170,0],
+  [ci(95,Y),400,245,0],[ci(26,W),365,230,0],[ci(26,W),435,230,0],[ci(13,'#222'),367,232,0],[ci(13,'#222'),433,232,0],
+  [tri('-16,-10 16,-10 0,12',C),400,268,0],[hd(30,P),400,300,0],
+  [rr(70,12,T),300,270,-8],[rr(70,12,T),500,270,8]]}
+};
+const s=document.getElementById('s'),bar=document.getElementById('bar');
+let cur='owl',auto=true,timers=[];
+const later=(f,ms)=>timers.push(setTimeout(f,ms));
+function scatter(i,n){const left=i%2==0;return[left?70+(i*41)%130:640+(i*53)%110,60+(i*97)%380,(i*67)%360-180]}
+function build(k){
+ timers.forEach(clearTimeout);timers=[];
+ const d=D[k];
+ const mini=d.parts.map(p=>`<g transform="translate(${(p[1]-400)*.27} ${(p[2]-250)*.27}) rotate(${p[3]}) scale(.27)">${p[0]}</g>`).join('');
+ s.innerHTML=`<g class="card" transform="translate(95 40) rotate(-3)"><rect width="150" height="190" fill="#fffdf6" stroke="#d9a52b" stroke-width="4"/>
+ <g transform="translate(75 80)">${mini}</g>
+ <line x1="14" y1="165" x2="136" y2="165" stroke="#aaa" stroke-dasharray="3 3"/>
+ <text id="w" x="75" y="162" text-anchor="middle" font-size="34" font-family="Georgia,serif" fill="none" stroke="#333" stroke-width="1.2" stroke-dasharray="3 2">${[...d.n].map(c=>`<tspan opacity="0">${c}</tspan>`).join('')}</text></g>`
+ +d.parts.map((p,i)=>`<g class="p" id="p${i}" style="transition:none">${p[0]}</g>`).join('');
+ d.parts.forEach((p,i)=>{const [x,y,r]=scatter(i);const g=document.getElementById('p'+i);g.style.transform=`translate(${x}px,${y}px) rotate(${r}deg)`});
+ s.getBoundingClientRect();
+ d.parts.forEach((p,i)=>{const g=document.getElementById('p'+i);
+  later(()=>{g.style.transition='';g.style.transform=`translate(${p[1]}px,${p[2]}px) rotate(${p[3]}deg)`},700+i*520)});
+ const end=700+d.parts.length*520+1000;
+ [...d.n].forEach((c,i)=>later(()=>{document.querySelectorAll('#w tspan')[i].setAttribute('opacity','1')},end+i*450));
+ later(()=>{if(auto){const ks=Object.keys(D);show(ks[(ks.indexOf(k)+1)%ks.length])}},end+d.n.length*450+2600);
+}
+function show(k){cur=k;[...bar.children].forEach(b=>b.classList.toggle('on',b.dataset.k==k));build(k)}
+Object.keys(D).forEach(k=>{const b=document.createElement('button');b.textContent=D[k].l;b.dataset.k=k;b.onclick=()=>show(k);bar.append(b)});
+document.getElementById('re').onclick=()=>show(cur);
+const ab=document.getElementById('auto');
+ab.onclick=()=>{auto=!auto;ab.classList.toggle('on',auto);ab.textContent='Auto: '+(auto?'ligado':'desligado');if(auto)show(cur)};
+show('owl');
+</script>
+</body>
+</html>

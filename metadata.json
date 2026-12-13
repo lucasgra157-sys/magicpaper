@@ -1,0 +1,6 @@
+{
+  "name": "PapelMágico Studio",
+  "description": "Estúdio de animação infantil 1920x1080 com formas geométricas em recorte de papel, múltiplos cenários e texturas de papel.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
